@@ -1,0 +1,60 @@
+@page "/"
+@inject ProductService Svc
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>📊 Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <div class="stat-value">@Svc.TotalCount</div>
+        <div class="stat-label">Produits</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-value">@Svc.ActiveCount</div>
+        <div class="stat-label">Actifs</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-value">@Svc.GetCategories().Count</div>
+        <div class="stat-label">Catégories</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-value">@Svc.TotalValue.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</div>
+        <div class="stat-label">Valeur totale du stock</div>
+    </div>
+</div>
+
+<h2>🏷️ Derniers produits ajoutés</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Svc.GetAll().Take(5))
+        {
+            <tr>
+                <td><strong>@p.Name</strong></td>
+                <td><span class="badge">@p.Category</span></td>
+                <td>@p.Price.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</td>
+                <td>@p.Stock</td>
+                <td>
+                    @if (p.IsActive)
+                    {
+                        <span class="status active">Actif</span>
+                    }
+                    else
+                    {
+                        <span class="status inactive">Inactif</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

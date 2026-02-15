@@ -1,0 +1,107 @@
+@page "/products/add"
+@page "/products/edit/{Id:int}"
+@inject ProductService Svc
+@inject NavigationManager Nav
+
+<PageTitle>@(Id.HasValue ? "Modifier" : "Ajouter") un produit</PageTitle>
+
+<h1>@(Id.HasValue ? "✏️ Modifier" : "➕ Ajouter") un produit</h1>
+
+<div class="form-card">
+    <EditForm Model="product" OnValidSubmit="Save" FormName="productForm">
+        <DataAnnotationsValidator />
+
+        <div class="form-group">
+            <label>Nom du produit</label>
+            <InputText class="input" @bind-Value="product.Name" placeholder="Ex: MacBook Pro 16" />
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Catégorie</label>
+                <InputText class="input" @bind-Value="product.Category" placeholder="Ex: Informatique" />
+            </div>
+            <div class="form-group">
+                <label>Prix (€)</label>
+                <InputNumber class="input" @bind-Value="product.Price" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Stock</label>
+                <InputNumber class="input" @bind-Value="product.Stock" />
+            </div>
+            <div class="form-group">
+                <label>Statut</label>
+                <div class="toggle-container">
+                    <InputCheckbox @bind-Value="product.IsActive" />
+                    <span>@(product.IsActive ? "Actif" : "Inactif")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" @onclick='() => Nav.NavigateTo("/products")'>Annuler</button>
+            <button type="submit" class="btn btn-primary">@(Id.HasValue ? "Enregistrer" : "Créer le produit")</button>
+        </div>
+    </EditForm>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="toast">@message</div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private Product product = new() { IsActive = true };
+    private string? message;
+
+    protected override void OnParametersSet()
+    {
+        if (Id.HasValue)
+        {
+            var existing = Svc.GetById(Id.Value);
+            if (existing is not null)
+            {
+                product = new Product
+                {
+                    Id = existing.Id,
+                    Name = existing.Name,
+                    Category = existing.Category,
+                    Price = existing.Price,
+                    Stock = existing.Stock,
+                    IsActive = existing.IsActive
+                };
+            }
+            else
+            {
+                Nav.NavigateTo("/products");
+            }
+        }
+    }
+
+    private void Save()
+    {
+        if (string.IsNullOrWhiteSpace(product.Name) || string.IsNullOrWhiteSpace(product.Category))
+        {
+            message = "⚠️ Nom et catégorie obligatoires.";
+            return;
+        }
+
+        if (Id.HasValue)
+        {
+            Svc.Update(product);
+            message = "✅ Produit modifié !";
+        }
+        else
+        {
+            Svc.Add(product);
+            message = "✅ Produit créé !";
+        }
+
+        Nav.NavigateTo("/products");
+    }
+}

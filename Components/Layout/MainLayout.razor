@@ -1,0 +1,24 @@
+@inherits LayoutComponentBase
+
+<div class="layout">
+    <nav class="sidebar">
+        <div class="logo">📦 ProductManager</div>
+        <NavLink class="nav-item" href="" Match="NavLinkMatch.All">
+            <span class="icon">📊</span> Dashboard
+        </NavLink>
+        <NavLink class="nav-item" href="products">
+            <span class="icon">🛍️</span> Produits
+        </NavLink>
+        <NavLink class="nav-item" href="products/add">
+            <span class="icon">➕</span> Ajouter
+        </NavLink>
+    </nav>
+    <div class="main">
+        <header class="topbar">
+            <span>.NET 8 Blazor Server — Stockage en mémoire</span>
+        </header>
+        <div class="page-content">
+            @Body
+        </div>
+    </div>
+</div>
